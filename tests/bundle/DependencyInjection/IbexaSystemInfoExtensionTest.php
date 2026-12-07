@@ -16,7 +16,10 @@ use Ibexa\SystemInfo\Service\ServiceProviderInterface;
 use Ibexa\SystemInfo\Storage\AggregateMetricsProvider;
 use Ibexa\SystemInfo\Storage\Metrics;
 use Ibexa\SystemInfo\Storage\MetricsProvider;
+use Ibexa\Tests\Bundle\SystemInfo\FakeInstalledPackages;
 use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 
 final class IbexaSystemInfoExtensionTest extends AbstractExtensionTestCase
@@ -99,5 +102,21 @@ final class IbexaSystemInfoExtensionTest extends AbstractExtensionTestCase
                 ['identifier' => $identifier]
             );
         }
+    }
+
+    /**
+     * @param list<string> $packageNames
+     */
+    #[RunInSeparateProcess]
+    #[TestWith([['ibexa/cohesivo-commerce-sdk', 'ibexa/cohesivo'], 'Cohesivo'], 'Cohesivo with Commerce SDK')]
+    #[TestWith([['ibexa/cohesivo'], 'Cohesivo'], 'Cohesivo')]
+    #[TestWith([['ibexa/commerce', 'ibexa/experience', 'ibexa/headless', 'ibexa/oss'], 'Ibexa Commerce'], 'Commerce')]
+    public function testGetNameByPackages(
+        array $packageNames,
+        string $expectedName
+    ): void {
+        FakeInstalledPackages::add(array_fill_keys($packageNames, '6.0.9999999.9999999-dev'));
+
+        self::assertSame($expectedName, IbexaSystemInfoExtension::getNameByPackages());
     }
 }

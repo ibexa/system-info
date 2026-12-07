@@ -121,6 +121,13 @@ final class IbexaSystemInfoCollector implements SystemInfoCollector
         'ibexa/commerce',
     ];
 
+    /**
+     * Packages that identify installation as "Cohesivo".
+     */
+    public const array COHESIVO_PACKAGES = [
+        'ibexa/cohesivo',
+    ];
+
     private ?ComposerSystemInfo $composerInfo = null;
 
     public function __construct(
@@ -185,7 +192,8 @@ final class IbexaSystemInfoCollector implements SystemInfoCollector
         $dxpPackages = array_merge(
             self::HEADLESS_PACKAGES,
             self::EXPERIENCE_PACKAGES,
-            self::COMMERCE_PACKAGES
+            self::COMMERCE_PACKAGES,
+            self::COHESIVO_PACKAGES
         );
 
         $ibexa->isEnterprise = self::hasAnyPackage($this->composerInfo, $dxpPackages);

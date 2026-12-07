@@ -26,6 +26,7 @@ final class IbexaSystemInfo extends ValueObject implements SystemInfo
         'headless' => 'Ibexa Headless',
         'experience' => 'Ibexa Experience',
         'commerce' => 'Ibexa Commerce',
+        'cohesivo' => 'Cohesivo',
     ];
 
     public string $name = self::PRODUCT_NAME_OSS;

@@ -15,8 +15,12 @@ use Ibexa\Bundle\SystemInfo\SystemInfo\Exception\ComposerJsonFileNotFoundExcepti
 use Ibexa\Bundle\SystemInfo\SystemInfo\Exception\ComposerLockFileNotFoundException;
 use Ibexa\Bundle\SystemInfo\SystemInfo\Value\ComposerPackage;
 use Ibexa\Bundle\SystemInfo\SystemInfo\Value\ComposerSystemInfo;
+use Ibexa\SystemInfo\VersionStability\ComposerVersionStabilityChecker;
 use Ibexa\SystemInfo\VersionStability\VersionStabilityChecker;
+use Ibexa\Tests\Bundle\SystemInfo\FakeInstalledPackages;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
@@ -91,6 +95,25 @@ final class JsonComposerLockSystemInfoCollectorTest extends TestCase
         $value = $composerCollector->collect();
 
         self::assertEquals($expected, $value);
+    }
+
+    #[RunInSeparateProcess]
+    #[TestWith(['ibexa/cohesivo', '6.0.9999999.9999999-dev', 'dev'], 'Cohesivo dev branch')]
+    #[TestWith(['ibexa/oss', '5.0.0.0-beta1', 'beta'], 'OSS beta release')]
+    public function testCollectStabilityFromInstalledProductPackage(
+        string $packageName,
+        string $version,
+        string $expectedStability
+    ): void {
+        FakeInstalledPackages::add([$packageName => $version]);
+
+        $composerCollector = new JsonComposerLockSystemInfoCollector(
+            new ComposerVersionStabilityChecker(),
+            __DIR__ . '/_fixtures/composer.lock',
+            __DIR__ . '/_fixtures/composer.json'
+        );
+
+        self::assertSame($expectedStability, $composerCollector->collect()->minimumStability);
     }
 
     public function testCollectLockFileNotFound(): void
