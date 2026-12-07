@@ -68,9 +68,10 @@ final class JsonComposerLockSystemInfoCollector implements SystemInfoCollector
             throw new ComposerFileValidationException($this->jsonFile);
         }
 
-        $stability = InstalledVersions::isInstalled(self::IBEXA_OSS_PACKAGE)
+        $productPackage = $this->getInstalledProductPackage();
+        $stability = $productPackage !== null
             ? $this->versionStabilityChecker->getStability(
-                InstalledVersions::getVersion(self::IBEXA_OSS_PACKAGE) ?? ''
+                InstalledVersions::getVersion($productPackage) ?? ''
             )
             : $this->getMinimumStability($lockData);
 
@@ -168,6 +169,17 @@ final class JsonComposerLockSystemInfoCollector implements SystemInfoCollector
         }
 
         $package->version = $version;
+    }
+
+    private function getInstalledProductPackage(): ?string
+    {
+        foreach ([IbexaSystemInfoCollector::COHESIVO_PACKAGES[0], self::IBEXA_OSS_PACKAGE] as $packageName) {
+            if (InstalledVersions::isInstalled($packageName)) {
+                return $packageName;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -95,7 +95,10 @@ final class IbexaSystemInfoExtension extends Extension implements PrependExtensi
 
     public static function getEditionByPackages(): string
     {
-        if (InstalledVersions::isInstalled(IbexaSystemInfoCollector::COMMERCE_PACKAGES[0])) {
+        // Commerce SDK is an add-on of Cohesivo (it requires it), so it does not make another edition
+        if (InstalledVersions::isInstalled(IbexaSystemInfoCollector::COHESIVO_PACKAGES[0])) {
+            return 'cohesivo';
+        } elseif (InstalledVersions::isInstalled(IbexaSystemInfoCollector::COMMERCE_PACKAGES[0])) {
             return 'commerce';
         } elseif (InstalledVersions::isInstalled(IbexaSystemInfoCollector::EXPERIENCE_PACKAGES[0])) {
             return 'experience';
